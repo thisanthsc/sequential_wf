@@ -1,0 +1,63 @@
+name: sequential-workflow
+
+on: 
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Application
+        run: echo "Building Application"
+
+  code_scan:
+    needs: [build]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Scan code
+        run: |
+          echo "Scanning code"
+          echo " code fail"
+          exit 1        
+
+  test:
+    needs: [code_scan]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run tests
+        run: echo "running tests"   
+
+  package:
+    needs: [test]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: package Application
+        run: echo "package Application"
+
+  deploy:
+    needs: [package]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Application
+        run: echo "Deploy Application"
+      
+      
+  
+
+    
